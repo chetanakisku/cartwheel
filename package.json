@@ -1,0 +1,15 @@
+{
+  "name": "cartwheel",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter @cartwheel/web dev",
+    "dev:api": "pnpm --filter @cartwheel/api dev",
+    "db:generate": "pnpm --filter @cartwheel/api db:generate",
+    "db:migrate": "pnpm --filter @cartwheel/api db:migrate",
+    "db:seed": "pnpm --filter @cartwheel/api db:seed",
+    "db:seed:full": "pnpm --filter @cartwheel/api db:seed:full",
+    "db:up": "docker compose up -d postgres redis",
+    "localstack:up": "docker compose --profile aws up -d localstack",
+    "db:down": "docker compose down"
+  }
+}
