@@ -9,9 +9,9 @@ import {
   sql,
 } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
-import type { ProductListQuery } from "@cartwheel/shared";
+import type { ProductDetailResponse, ProductListQuery } from "@cartwheel/shared";
 import { db } from "../db/client.js";
-import { categories, productImages, productVariants, products } from "../db/schema.js";
+import { categories, inventory, productImages, productVariants, products } from "../db/schema.js";
 
 export type ProductCursor =
   | { sort: "newest"; createdAt: Date; id: string }
@@ -105,4 +105,78 @@ export async function findProductPageRows(
     .where(and(...pageConditions))
     .orderBy(primaryOrder, idOrder)
     .limit(query.limit + 1);
+}
+
+export async function findProductDetailsBySlug(slug: string): Promise<ProductDetailResponse | null> {
+  const [product] = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: products.name,
+      description: products.description,
+      brand: products.brand,
+      categorySlug: categories.slug,
+      categoryName: categories.name,
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .where(and(eq(products.slug, slug), eq(products.status, "active")))
+    .limit(1);
+
+  if (!product) return null;
+
+  const [variantRows, images] = await Promise.all([
+    db
+      .select({
+        id: productVariants.id,
+        sku: productVariants.sku,
+        size: productVariants.size,
+        color: productVariants.color,
+        priceCents: productVariants.priceCents,
+        compareAtCents: productVariants.compareAtCents,
+        onHand: inventory.onHand,
+        reserved: inventory.reserved,
+      })
+      .from(productVariants)
+      .leftJoin(inventory, eq(inventory.variantId, productVariants.id))
+      .where(eq(productVariants.productId, product.id))
+      .orderBy(asc(productVariants.size), asc(productVariants.color)),
+    db
+      .select({
+        id: productImages.id,
+        url: productImages.url,
+        alt: productImages.alt,
+        position: productImages.position,
+      })
+      .from(productImages)
+      .where(eq(productImages.productId, product.id))
+      .orderBy(asc(productImages.position), asc(productImages.id)),
+  ]);
+
+  return {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    description: product.description,
+    brand: product.brand,
+    category: product.categorySlug && product.categoryName
+      ? { slug: product.categorySlug, name: product.categoryName }
+      : null,
+    images,
+    variants: variantRows.map((variant) => {
+      const onHand = variant.onHand ?? 0;
+      const reserved = variant.reserved ?? 0;
+      return {
+        id: variant.id,
+        sku: variant.sku,
+        size: variant.size,
+        color: variant.color,
+        priceCents: variant.priceCents,
+        compareAtCents: variant.compareAtCents,
+        onHand,
+        reserved,
+        available: onHand - reserved,
+      };
+    }),
+  };
 }

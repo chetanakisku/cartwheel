@@ -45,7 +45,7 @@ export default async function HomePage({
     : "newest";
 
   const apiUrl = new URL("/products", process.env.CARTWHEEL_API_URL ?? "http://127.0.0.1:4000");
-  apiUrl.searchParams.set("limit", "12");
+  apiUrl.searchParams.set("limit", "20");
   apiUrl.searchParams.set("sort", sort);
   if (category) apiUrl.searchParams.set("category", category);
   if (cursor) apiUrl.searchParams.set("cursor", cursor);
@@ -139,16 +139,18 @@ export default async function HomePage({
             <div className="product-grid">
               {products.items.map((product, index) => (
                 <article className="product-card" key={product.id}>
-                  <div className={`product-art product-art-${index % 4}`}>
-                    {product.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={product.imageUrl} alt={product.name} />
-                    ) : (
-                      <span>{product.brand}</span>
-                    )}
-                  </div>
+                  <a href={`/products/${encodeURIComponent(product.slug)}`}>
+                    <div className={`product-art product-art-${index % 4}`}>
+                      {product.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={product.imageUrl} alt={product.name} />
+                      ) : (
+                        <span>{product.brand}</span>
+                      )}
+                    </div>
+                  </a>
                   <p className="product-brand">{product.brand}</p>
-                  <h3>{product.name}</h3>
+                  <h3><a href={`/products/${encodeURIComponent(product.slug)}`}>{product.name}</a></h3>
                   <p className="product-price">{formatPrice(product.priceCents)}</p>
                 </article>
               ))}

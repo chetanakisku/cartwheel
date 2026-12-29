@@ -32,6 +32,22 @@ h2 { margin: 0; font-size: clamp(2.4rem, 5vw, 4rem); }
 .product-price { margin: .5rem 0 0; font-size: .9rem; }
 .pagination { display: flex; justify-content: center; margin-top: 3rem; }
 .catalog-message { padding: 2rem 0; color: var(--muted); }
+.product-detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); gap: clamp(2rem, 8vw, 8rem); align-items: start; padding: 4rem 10vw 6rem; }
+.detail-art { min-height: 520px; aspect-ratio: 4 / 4.8; display: grid; place-items: center; overflow: hidden; background: #e9e5d9; color: #67736b; }
+.detail-art span { font-family: Georgia, serif; font-size: 2rem; }
+.detail-art img { width: 100%; height: 100%; object-fit: cover; }
+.detail-copy { padding-top: 2rem; }
+.detail-copy h1 { font-size: clamp(2.8rem, 5vw, 5rem); }
+.detail-price { margin: 1rem 0; font-size: 1.2rem; }
+.detail-description { max-width: 480px; color: var(--muted); line-height: 1.7; }
+.variant-group { margin-top: 2rem; }
+.variant-group h2 { margin-bottom: .75rem; font-family: "DM Sans", Arial, sans-serif; font-size: .85rem; font-weight: 700; letter-spacing: .04em; }
+.variant-list { display: flex; flex-wrap: wrap; gap: .6rem; }
+.variant-chip { padding: .65rem .9rem; border: 1px solid #c9cec7; font-size: .85rem; }
+.stock-note { margin-top: 2rem; color: var(--muted); font-size: .9rem; }
+.detail-message { max-width: 720px; margin: 5rem auto; padding: 0 2rem; }
+.detail-message h1 { font-size: clamp(2.8rem, 6vw, 5rem); }
+.detail-message > a { display: inline-block; margin-top: 1rem; text-decoration: underline; }
 footer { display: flex; justify-content: space-between; padding: 1.5rem 7vw; border-top: 1px solid #e8e8df; color: var(--muted); font-size: .85rem; }
 @media (max-width: 900px) { .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .site-header { padding: 0 6vw; } .site-header nav { display: none; } .hero { min-height: 520px; padding: 100px 8vw 80px; } .collection { padding: 4rem 8vw; } .collection-heading { align-items: start; flex-direction: column; } .sort-links { justify-content: start; } }
+@media (max-width: 700px) { .site-header { padding: 0 6vw; } .site-header nav { display: none; } .hero { min-height: 520px; padding: 100px 8vw 80px; } .collection { padding: 4rem 8vw; } .collection-heading { align-items: start; flex-direction: column; } .sort-links { justify-content: start; } .product-detail { grid-template-columns: 1fr; padding: 2rem 8vw 4rem; } .detail-art { min-height: 0; } .detail-copy { padding-top: 0; } }

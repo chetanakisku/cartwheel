@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import { productListQuerySchema } from "@cartwheel/shared";
-import { InvalidProductCursorError, listProducts } from "../catalog/service.js";
+import { getProductBySlug, InvalidProductCursorError, listProducts } from "../catalog/service.js";
 
 export const productRoutes: FastifyPluginAsync = async (app) => {
   app.get("/products", async (request, reply) => {
@@ -25,5 +25,13 @@ export const productRoutes: FastifyPluginAsync = async (app) => {
 
       throw error;
     }
+  });
+
+  app.get<{ Params: { slug: string } }>("/products/:slug", async (request, reply) => {
+    const product = await getProductBySlug(request.params.slug);
+    if (!product) {
+      return reply.code(404).send({ error: "Product not found." });
+    }
+    return product;
   });
 };

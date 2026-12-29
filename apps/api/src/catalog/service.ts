@@ -1,11 +1,13 @@
 import {
   productCursorPayloadSchema,
   type ProductCursorPayload,
+  type ProductDetailResponse,
   type ProductListQuery,
   type ProductListResponse,
 } from "@cartwheel/shared";
 import {
   findProductPageRows,
+  findProductDetailsBySlug,
   type ProductCursor,
   type ProductListRow,
 } from "./repository.js";
@@ -76,4 +78,8 @@ export async function listProducts(query: ProductListQuery): Promise<ProductList
     })),
     nextCursor: hasMore && lastItem ? encodeCursor(lastItem, query.sort) : null,
   };
+}
+
+export async function getProductBySlug(slug: string): Promise<ProductDetailResponse | null> {
+  return findProductDetailsBySlug(slug);
 }

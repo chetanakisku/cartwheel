@@ -43,3 +43,26 @@ export type ProductListResponse = {
   items: ProductListItem[];
   nextCursor: string | null;
 };
+
+export type ProductDetailVariant = {
+  id: string;
+  sku: string;
+  size: string;
+  color: string;
+  priceCents: number;
+  compareAtCents: number | null;
+  onHand: number;
+  reserved: number;
+  available: number;
+};
+
+export type ProductDetailResponse = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  brand: string;
+  category: { slug: string; name: string } | null;
+  images: Array<{ id: string; url: string; alt: string; position: number }>;
+  variants: ProductDetailVariant[];
+};
