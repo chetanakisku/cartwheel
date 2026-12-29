@@ -28,3 +28,18 @@ export const productCursorPayloadSchema = z.discriminatedUnion("sort", [
 ]);
 
 export type ProductCursorPayload = z.infer<typeof productCursorPayloadSchema>;
+
+export type ProductListItem = {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  createdAt: string;
+  priceCents: number;
+  imageUrl: string | null;
+};
+
+export type ProductListResponse = {
+  items: ProductListItem[];
+  nextCursor: string | null;
+};

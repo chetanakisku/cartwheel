@@ -2,17 +2,13 @@ import {
   productCursorPayloadSchema,
   type ProductCursorPayload,
   type ProductListQuery,
+  type ProductListResponse,
 } from "@cartwheel/shared";
 import {
   findProductPageRows,
   type ProductCursor,
   type ProductListRow,
 } from "./repository.js";
-
-export type ProductPage = {
-  items: ProductListRow[];
-  nextCursor: string | null;
-};
 
 export class InvalidProductCursorError extends Error {
   constructor() {
@@ -66,7 +62,7 @@ function encodeCursor(row: ProductListRow, sort: ProductListQuery["sort"]): stri
   return Buffer.from(JSON.stringify(payload)).toString("base64url");
 }
 
-export async function listProducts(query: ProductListQuery): Promise<ProductPage> {
+export async function listProducts(query: ProductListQuery): Promise<ProductListResponse> {
   const after = query.cursor ? decodeCursor(query.cursor, query.sort) : undefined;
   const rows = await findProductPageRows(query, after);
   const hasMore = rows.length > query.limit;
@@ -74,7 +70,10 @@ export async function listProducts(query: ProductListQuery): Promise<ProductPage
   const lastItem = items.at(-1);
 
   return {
-    items,
+    items: items.map((item) => ({
+      ...item,
+      createdAt: item.createdAt.toISOString(),
+    })),
     nextCursor: hasMore && lastItem ? encodeCursor(lastItem, query.sort) : null,
   };
 }
