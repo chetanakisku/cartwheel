@@ -1,9 +1,17 @@
 import type { FastifyPluginAsync, FastifyReply } from "fastify";
-import { addCartItemInputSchema } from "@cartwheel/shared";
-import { addGuestCartItem, getGuestCart } from "../cart/service.js";
+import {
+  addCartItemInputSchema,
+  cartVariantIdSchema,
+  updateCartItemInputSchema,
+} from "@cartwheel/shared";
+import {
+  addGuestCartItem,
+  getGuestCart,
+  removeGuestCartItem,
+  updateGuestCartItem,
+} from "../cart/service.js";
 
 const GUEST_CART_TTL_SECONDS = 30 * 24 * 60 * 60;
-
 export const cartRoutes: FastifyPluginAsync = async (app) => {
   function setGuestCookie(reply: FastifyReply, token: string) {
     reply.setCookie("cartwheel_guest", token, {
@@ -37,6 +45,35 @@ export const cartRoutes: FastifyPluginAsync = async (app) => {
       }
       return reply.code(409).send({ error: "Requested quantity is not available." });
     }
+
+    return reply.code(200).send(result.response);
+  });
+
+  app.patch<{ Params: { variantId: string } }>("/cart/items/:variantId", async (request, reply) => {
+    const parsedId = cartVariantIdSchema.safeParse(request.params.variantId);
+    const parsedBody = updateCartItemInputSchema.safeParse(request.body);
+    if (!parsedId.success || !parsedBody.success) {
+      return reply.code(400).send({ error: "Provide a valid variant ID and quantity from 1 to 99." });
+    }
+
+    const result = await updateGuestCartItem(request.cookies.cartwheel_guest, parsedId.data, parsedBody.data);
+    if (result.shouldSetCookie) setGuestCookie(reply, result.guestToken);
+    if (!result.ok) {
+      return reply.code(result.reason === "item_not_found" ? 404 : 409).send({
+        error: result.reason === "item_not_found" ? "Cart item not found." : "Requested quantity is not available.",
+      });
+    }
+
+    return reply.code(200).send(result.response);
+  });
+
+  app.delete<{ Params: { variantId: string } }>("/cart/items/:variantId", async (request, reply) => {
+    const parsedId = cartVariantIdSchema.safeParse(request.params.variantId);
+    if (!parsedId.success) return reply.code(400).send({ error: "Provide a valid variant ID." });
+
+    const result = await removeGuestCartItem(request.cookies.cartwheel_guest, parsedId.data);
+    if (result.shouldSetCookie) setGuestCookie(reply, result.guestToken);
+    if (!result.ok) return reply.code(404).send({ error: "Cart item not found." });
 
     return reply.code(200).send(result.response);
   });

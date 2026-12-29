@@ -109,3 +109,43 @@ export async function addItemToCart(cartId: string, variantId: string, quantity:
     return { ok: true };
   });
 }
+
+export async function updateCartItemQuantity(cartId: string, variantId: string, quantity: number): Promise<
+  { ok: true } | { ok: false; reason: "item_not_found" | "out_of_stock" }
+> {
+  return db.transaction(async (tx) => {
+    const [existingItem] = await tx
+      .select({ variantId: cartItems.variantId })
+      .from(cartItems)
+      .where(and(eq(cartItems.cartId, cartId), eq(cartItems.variantId, variantId)))
+      .limit(1);
+
+    if (!existingItem) return { ok: false, reason: "item_not_found" };
+
+    const [stock] = await tx
+      .select({ onHand: inventory.onHand, reserved: inventory.reserved })
+      .from(inventory)
+      .where(eq(inventory.variantId, variantId))
+      .for("update");
+
+    if (!stock || quantity > stock.onHand - stock.reserved) return { ok: false, reason: "out_of_stock" };
+
+    await tx
+      .update(cartItems)
+      .set({ qty: quantity })
+      .where(and(eq(cartItems.cartId, cartId), eq(cartItems.variantId, variantId)));
+    await tx.update(carts).set({ updatedAt: new Date() }).where(eq(carts.id, cartId));
+    return { ok: true };
+  });
+}
+
+export async function removeCartItem(cartId: string, variantId: string): Promise<boolean> {
+  const [deletedItem] = await db
+    .delete(cartItems)
+    .where(and(eq(cartItems.cartId, cartId), eq(cartItems.variantId, variantId)))
+    .returning({ variantId: cartItems.variantId });
+
+  if (!deletedItem) return false;
+  await db.update(carts).set({ updatedAt: new Date() }).where(eq(carts.id, cartId));
+  return true;
+}

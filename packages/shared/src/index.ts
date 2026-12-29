@@ -97,6 +97,7 @@ export type LoginInput = z.infer<typeof loginInputSchema>;
 export const sessionIdSchema = z.uuid();
 
 export const guestCartTokenSchema = z.uuid();
+export const cartVariantIdSchema = z.uuid();
 
 export const addCartItemInputSchema = z.object({
   variantId: z.uuid(),
@@ -104,6 +105,12 @@ export const addCartItemInputSchema = z.object({
 });
 
 export type AddCartItemInput = z.infer<typeof addCartItemInputSchema>;
+
+export const updateCartItemInputSchema = z.object({
+  quantity: z.number().int().min(1).max(99),
+});
+
+export type UpdateCartItemInput = z.infer<typeof updateCartItemInputSchema>;
 
 export type CartItemResponse = {
   variantId: string;

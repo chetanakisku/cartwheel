@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
-import type { AddCartItemInput, CartResponse } from "@cartwheel/shared";
+import type { AddCartItemInput, CartResponse, UpdateCartItemInput } from "@cartwheel/shared";
 import { guestCartTokenSchema } from "@cartwheel/shared";
-import { addItemToCart, findCartItems, findOrCreateGuestCartId } from "./repository.js";
+import {
+  addItemToCart,
+  findCartItems,
+  findOrCreateGuestCartId,
+  removeCartItem,
+  updateCartItemQuantity,
+} from "./repository.js";
 
 async function getOrCreateGuestCart(cookieToken?: string) {
   const parsedToken = guestCartTokenSchema.safeParse(cookieToken);
@@ -38,6 +44,36 @@ export async function addGuestCartItem(cookieToken: string | undefined, input: A
 
   return {
     ...added,
+    response: await readCart(cart.cartId),
+    guestToken: cart.guestToken,
+    shouldSetCookie: cart.shouldSetCookie,
+  };
+}
+
+export async function updateGuestCartItem(
+  cookieToken: string | undefined,
+  variantId: string,
+  input: UpdateCartItemInput,
+) {
+  const cart = await getOrCreateGuestCart(cookieToken);
+  const updated = await updateCartItemQuantity(cart.cartId, variantId, input.quantity);
+  if (!updated.ok) return { ...updated, guestToken: cart.guestToken, shouldSetCookie: cart.shouldSetCookie };
+
+  return {
+    ...updated,
+    response: await readCart(cart.cartId),
+    guestToken: cart.guestToken,
+    shouldSetCookie: cart.shouldSetCookie,
+  };
+}
+
+export async function removeGuestCartItem(cookieToken: string | undefined, variantId: string) {
+  const cart = await getOrCreateGuestCart(cookieToken);
+  const removed = await removeCartItem(cart.cartId, variantId);
+  if (!removed) return { ok: false as const, guestToken: cart.guestToken, shouldSetCookie: cart.shouldSetCookie };
+
+  return {
+    ok: true as const,
     response: await readCart(cart.cartId),
     guestToken: cart.guestToken,
     shouldSetCookie: cart.shouldSetCookie,
