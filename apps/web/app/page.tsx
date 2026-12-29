@@ -2,7 +2,11 @@ import type { ProductListResponse } from "@cartwheel/shared";
 
 type PageSearchParams = {
   category?: string | string[];
+  color?: string | string[];
   cursor?: string | string[];
+  maxPriceDollars?: string | string[];
+  minPriceDollars?: string | string[];
+  size?: string | string[];
   sort?: string | string[];
 };
 
@@ -19,6 +23,8 @@ const sortOptions = [
   { label: "Price: low to high", value: "price-asc" },
   { label: "Price: high to low", value: "price-desc" },
 ] as const;
+const sizes = ["S", "M", "L", "XL"];
+const colors = ["Ink", "Clay", "Olive", "Stone", "Cobalt", "Sand", "Berry", "Moss"];
 
 function oneValue(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" ? value : undefined;
@@ -31,6 +37,11 @@ function formatPrice(priceCents: number): string {
   }).format(priceCents / 100);
 }
 
+function dollarsToCents(value: string | undefined): number | undefined {
+  if (!value || !/^\d+(\.\d{1,2})?$/.test(value)) return undefined;
+  return Math.round(Number(value) * 100);
+}
+
 export default async function HomePage({
   searchParams,
 }: {
@@ -38,7 +49,11 @@ export default async function HomePage({
 }) {
   const params = await searchParams;
   const category = oneValue(params.category);
+  const color = oneValue(params.color);
   const cursor = oneValue(params.cursor);
+  const maxPriceDollars = oneValue(params.maxPriceDollars);
+  const minPriceDollars = oneValue(params.minPriceDollars);
+  const size = oneValue(params.size);
   const requestedSort = oneValue(params.sort);
   const sort = sortOptions.some((option) => option.value === requestedSort)
     ? requestedSort as (typeof sortOptions)[number]["value"]
@@ -48,6 +63,12 @@ export default async function HomePage({
   apiUrl.searchParams.set("limit", "20");
   apiUrl.searchParams.set("sort", sort);
   if (category) apiUrl.searchParams.set("category", category);
+  if (size) apiUrl.searchParams.set("size", size);
+  if (color) apiUrl.searchParams.set("color", color);
+  const minPriceCents = dollarsToCents(minPriceDollars);
+  const maxPriceCents = dollarsToCents(maxPriceDollars);
+  if (minPriceCents !== undefined) apiUrl.searchParams.set("minPriceCents", String(minPriceCents));
+  if (maxPriceCents !== undefined) apiUrl.searchParams.set("maxPriceCents", String(maxPriceCents));
   if (cursor) apiUrl.searchParams.set("cursor", cursor);
 
   let products: ProductListResponse | null = null;
@@ -64,10 +85,18 @@ export default async function HomePage({
     catalogError = "Could not reach the catalog API. Check that the API server is running.";
   }
 
+  function addCurrentFilters(next: URLSearchParams): void {
+    if (size) next.set("size", size);
+    if (color) next.set("color", color);
+    if (minPriceDollars) next.set("minPriceDollars", minPriceDollars);
+    if (maxPriceDollars) next.set("maxPriceDollars", maxPriceDollars);
+  }
+
   function categoryHref(slug?: string): string {
     const next = new URLSearchParams();
     if (slug) next.set("category", slug);
     if (sort !== "newest") next.set("sort", sort);
+    addCurrentFilters(next);
     const query = next.toString();
     return query ? `/?${query}` : "/";
   }
@@ -76,6 +105,7 @@ export default async function HomePage({
     const next = new URLSearchParams();
     if (category) next.set("category", category);
     if (value !== "newest") next.set("sort", value);
+    addCurrentFilters(next);
     const query = next.toString();
     return query ? `/?${query}` : "/";
   }
@@ -84,8 +114,17 @@ export default async function HomePage({
     const next = new URLSearchParams();
     if (category) next.set("category", category);
     if (sort !== "newest") next.set("sort", sort);
+    addCurrentFilters(next);
     next.set("cursor", nextCursor);
     return `/?${next.toString()}`;
+  }
+
+  function clearFiltersHref(): string {
+    const next = new URLSearchParams();
+    if (category) next.set("category", category);
+    if (sort !== "newest") next.set("sort", sort);
+    const query = next.toString();
+    return query ? `/?${query}` : "/";
   }
 
   return (
@@ -131,6 +170,35 @@ export default async function HomePage({
             ))}
           </nav>
         </div>
+
+        <form action="/" method="get" className="filter-form">
+          {category && <input type="hidden" name="category" value={category} />}
+          <input type="hidden" name="sort" value={sort} />
+          <label>
+            Size
+            <select name="size" defaultValue={size ?? ""}>
+              <option value="">Any size</option>
+              {sizes.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
+          </label>
+          <label>
+            Color
+            <select name="color" defaultValue={color ?? ""}>
+              <option value="">Any color</option>
+              {colors.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
+          </label>
+          <label>
+            Minimum price ($)
+            <input name="minPriceDollars" type="number" min="0" step="0.01" defaultValue={minPriceDollars ?? ""} />
+          </label>
+          <label>
+            Maximum price ($)
+            <input name="maxPriceDollars" type="number" min="0" step="0.01" defaultValue={maxPriceDollars ?? ""} />
+          </label>
+          <button className="filter-submit" type="submit">Apply filters</button>
+          <a className="clear-filters" href={clearFiltersHref()}>Clear</a>
+        </form>
 
         {catalogError ? (
           <p className="catalog-message" role="status">{catalogError}</p>

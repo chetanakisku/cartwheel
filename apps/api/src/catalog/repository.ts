@@ -4,6 +4,8 @@ import {
   desc,
   eq,
   gt,
+  gte,
+  lte,
   lt,
   or,
   sql,
@@ -36,6 +38,18 @@ export async function findProductPageRows(
 
   if (query.category) {
     productConditions.push(eq(categories.slug, query.category));
+  }
+  if (query.size) {
+    productConditions.push(eq(productVariants.size, query.size));
+  }
+  if (query.color) {
+    productConditions.push(eq(productVariants.color, query.color));
+  }
+  if (query.minPriceCents !== undefined) {
+    productConditions.push(gte(productVariants.priceCents, query.minPriceCents));
+  }
+  if (query.maxPriceCents !== undefined) {
+    productConditions.push(lte(productVariants.priceCents, query.maxPriceCents));
   }
 
   const catalog = db

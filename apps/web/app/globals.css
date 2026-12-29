@@ -17,6 +17,11 @@ h1 { margin: 0; max-width: 760px; font-size: clamp(3.5rem, 8vw, 7.2rem); line-he
 .collection-heading { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: 2rem; }
 .sort-links { display: flex; flex-wrap: wrap; gap: .6rem 1rem; justify-content: end; color: var(--muted); font-size: .82rem; }
 .sort-links a[aria-current="true"] { color: var(--ink); font-weight: 700; }
+.filter-form { display: flex; flex-wrap: wrap; align-items: end; gap: .9rem; margin: 1.5rem 0 2rem; padding: 1.15rem; background: #f0eee7; }
+.filter-form label { display: grid; gap: .4rem; color: var(--muted); font-size: .76rem; }
+.filter-form select, .filter-form input { min-width: 120px; min-height: 40px; padding: .5rem .65rem; border: 1px solid #c9cec7; border-radius: 0; background: #fff; color: var(--ink); font: inherit; }
+.filter-submit { min-height: 40px; padding: 0 1rem; border: 0; background: var(--ink); color: white; font: inherit; cursor: pointer; }
+.clear-filters { padding: .65rem .3rem; color: var(--muted); font-size: .85rem; text-decoration: underline; }
 h2 { margin: 0; font-size: clamp(2.4rem, 5vw, 4rem); }
 .collection-note { max-width: 390px; margin: 0 0 .35rem; color: var(--muted); line-height: 1.7; }
 .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.2rem 1.25rem; }
